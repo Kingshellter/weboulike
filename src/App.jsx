@@ -1,4 +1,5 @@
 import { useState } from 'react'
+<<<<<<< Updated upstream
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
@@ -116,6 +117,39 @@ function App() {
       <div className="ticks"></div>
       <section id="spacer"></section>
     </>
+=======
+import BattleScene from './components/BattleScene.jsx'
+import MainMenu from './components/MainMenu.jsx'
+import { useGameState } from './hooks/useGameState.js'
+
+export default function App() {
+  const [view, setView] = useState('menu')
+  const { state, playCard, endTurn, pickReward, nextBattle, restart } = useGameState()
+
+  if (view === 'menu') {
+    return (
+      <MainMenu
+        onPlay={() => {
+          restart()
+          setView('battle')
+        }}
+      />
+    )
+  }
+
+  return (
+    <BattleScene
+      state={state}
+      playCard={playCard}
+      endTurn={endTurn}
+      pickReward={pickReward}
+      nextBattle={nextBattle}
+      restart={() => {
+        restart()
+        setView('menu')
+      }}
+    />
+>>>>>>> Stashed changes
   )
 }
 
