@@ -2,21 +2,46 @@ import HpBar from './HpBar.jsx'
 import StatusChips from './StatusChips.jsx'
 import { enemyIntent } from '../data/enemies.js'
 
-const INTENT_LABEL = {
-  attack: (v) => `⚔️ ${v}`,
-  defend: (v) => `🛡️ ${v}`,
-  buff: (v) => `✨ +${v} STR`,
-}
-const INTENT_BG = {
-  attack: 'bg-red-900/70 border-red-500/60',
-  defend: 'bg-sky-900/70 border-sky-500/60',
-  buff: 'bg-amber-900/70 border-amber-500/60',
+function IntentBadge({ intent }) {
+  if (!intent) return null
+  if (intent.type === 'attack') {
+    return (
+      <div className="intent num">
+        <span>⚔</span>
+        {intent.value}
+      </div>
+    )
+  }
+  if (intent.type === 'buff') {
+    return (
+      <div className="intent intent-buff num">
+        <span>✦</span>+{intent.value}
+      </div>
+    )
+  }
+  return (
+    <div className="intent intent-defend num">
+      <span>🛡</span>
+      {intent.value}
+    </div>
+  )
 }
 
-export default function EnemyStats({ enemy, phase, dropActive, fx, onDrop, onDragOver, onDragLeave }) {
+export default function EnemyStats({
+  enemy,
+  phase,
+  dropActive,
+  fx,
+  onDrop,
+  onDragOver,
+  onDragLeave,
+  refEl,
+  dead,
+}) {
   const intent = enemyIntent(enemy)
   return (
     <div
+      ref={refEl}
       onDragOver={(e) => {
         if (phase !== 'player_turn') return
         e.preventDefault()
@@ -30,38 +55,36 @@ export default function EnemyStats({ enemy, phase, dropActive, fx, onDrop, onDra
         const uid = e.dataTransfer.getData('text/plain')
         if (uid) onDrop?.(uid)
       }}
-      className={[
-        'relative flex flex-col items-center gap-2 p-4 rounded-2xl transition-colors',
+      className={['combatant', 'enemy', dead ? 'dead' : ''].filter(Boolean).join(' ')}
+      style={
         dropActive
-          ? 'bg-red-500/15 ring-2 ring-red-400 outline-dashed outline-2 outline-red-400/60'
-          : 'bg-transparent',
-      ].join(' ')}
+          ? {
+              outline: '4px dashed var(--accent-deep)',
+              outlineOffset: 14,
+              borderRadius: 'var(--ring-radius)',
+              boxShadow: '0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent)',
+            }
+          : undefined
+      }
     >
-      {/* Intent badge */}
-      <div className={['px-3 py-1 rounded-full border text-sm font-semibold', INTENT_BG[intent.type] || ''].join(' ')}>
-        {INTENT_LABEL[intent.type]?.(intent.value) ?? `${intent.type} ${intent.value}`}
-      </div>
-      <div className={['text-7xl drop-shadow-lg', fx.hitEnemy ? 'hit-shake' : ''].join(' ')}>
-        {enemy.emoji}
+      <IntentBadge intent={intent} />
+      <div className={['avatar', fx.hitEnemy ? 'hit' : ''].filter(Boolean).join(' ')}>
+        <div className="avatar-shadow" />
+        <span className="avatar-emoji">{enemy.emoji}</span>
       </div>
       {fx.floatEnemy && (
         <div
           key={fx.floatEnemy.key}
-          className="float-num absolute left-1/2 top-20 text-3xl font-bold text-yellow-300 drop-shadow"
+          className="float float-dmg"
+          style={{ left: '50%', top: 50, position: 'absolute' }}
         >
           -{fx.floatEnemy.value}
         </div>
       )}
-      <div className="text-sm font-semibold uppercase tracking-widest text-red-200">
-        {enemy.name}
-      </div>
-      <HpBar hp={enemy.hp} max={enemy.maxHp} />
-      {enemy.block > 0 && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-700/60 border border-sky-400/50 text-sm">
-          🛡️ <b>{enemy.block}</b>
-        </span>
-      )}
+      <div className="combatant-name display">{enemy.name}</div>
+      <HpBar hp={enemy.hp} max={enemy.maxHp} enemy />
       <StatusChips
+        block={enemy.block}
         strength={enemy.strength}
         vulnerable={enemy.vulnerable}
         weak={enemy.weak}

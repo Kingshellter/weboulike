@@ -1,12 +1,18 @@
-import { useState } from 'react'
+const TYPE_LABEL = { attack: 'ATTACK', skill: 'SKILL', power: 'POWER' }
+const TYPE_GLYPH = { attack: '⚔', skill: '✦', power: '✸' }
 
-const TYPE_STYLES = {
-  attack: 'from-red-900/80 to-red-700/80 border-red-500/60 shadow-red-700/40',
-  skill: 'from-sky-900/80 to-sky-700/80 border-sky-500/60 shadow-sky-700/40',
-  power: 'from-amber-900/80 to-amber-700/80 border-amber-500/60 shadow-amber-700/40',
+const ART = {
+  strike: '⚔️',
+  bash: '🔨',
+  cleave: '🌀',
+  heavy_blow: '💥',
+  defend: '🛡️',
+  iron_shell: '🪨',
+  parry: '🪞',
+  flex: '💪',
+  energize: '⚡',
+  brace: '⚓',
 }
-
-const TYPE_ICON = { attack: '⚔️', skill: '🛡️', power: '✨' }
 
 export default function Card({
   card,
@@ -15,14 +21,12 @@ export default function Card({
   draggable = false,
   onDragStart,
   onDragEnd,
-  onClick,
-  compact = false,
-  glow = false,
+  onPointerDown,
+  dragging = false,
+  ghost = false,
 }) {
-  const [hover, setHover] = useState(false)
-  const style = TYPE_STYLES[card.type] || TYPE_STYLES.skill
-  const baseSize = compact ? 'w-32 h-44' : 'w-36 h-52'
-
+  const t = card.type
+  const notPlayable = disabled || !playable
   return (
     <div
       draggable={draggable && !disabled}
@@ -30,45 +34,27 @@ export default function Card({
         if (disabled) return
         e.dataTransfer.setData('text/plain', card.uid)
         e.dataTransfer.effectAllowed = 'move'
-        onDragStart?.(card)
+        onDragStart?.(card, e)
       }}
-      onDragEnd={() => onDragEnd?.(card)}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onClick={() => !disabled && onClick?.(card)}
+      onDragEnd={(e) => onDragEnd?.(card, e)}
+      onPointerDown={(e) => onPointerDown?.(card, e)}
       className={[
-        baseSize,
-        'relative rounded-xl border-2 bg-gradient-to-br',
-        'flex flex-col items-stretch p-2 select-none',
-        'transition-transform duration-150',
-        style,
-        disabled || !playable
-          ? 'opacity-60 cursor-not-allowed grayscale-[40%]'
-          : 'cursor-grab',
-        !disabled && playable && hover ? '-translate-y-3 shadow-lg' : 'shadow',
-        glow ? 'ring-2 ring-purple-400/80 animate-pulse' : '',
-      ].join(' ')}
+        'card',
+        `type-${t}`,
+        notPlayable ? 'not-playable' : '',
+        dragging ? 'is-dragging' : '',
+        ghost ? 'is-ghost' : '',
+      ].filter(Boolean).join(' ')}
     >
-      {/* cost */}
-      <div className="absolute -top-2 -left-2 w-7 h-7 rounded-full bg-yellow-400 text-black font-bold flex items-center justify-center text-sm shadow border-2 border-yellow-200">
-        {card.cost}
+      <div className="card-sheen" />
+      <div className="card-cost num">{card.cost}</div>
+      <div className="card-typeglyph">{TYPE_GLYPH[t]}</div>
+      <div className="card-name display">{card.name}</div>
+      <div className="card-art">
+        <span>{ART[card.id] ?? '✦'}</span>
       </div>
-      {/* type icon */}
-      <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-black/60 border border-white/30 flex items-center justify-center text-sm">
-        {TYPE_ICON[card.type]}
-      </div>
-
-      <div className="mt-3 text-center font-semibold text-sm tracking-wide text-white drop-shadow">
-        {card.name}
-      </div>
-
-      <div className="flex-1 mt-2 mx-1 rounded-md bg-black/40 border border-white/10 p-1.5 text-[11px] leading-tight text-white/90 flex items-center justify-center text-center">
-        {card.desc}
-      </div>
-
-      <div className="text-center mt-1 text-[10px] uppercase tracking-widest text-white/60">
-        {card.type}
-      </div>
+      <div className="card-desc">{card.desc}</div>
+      <div className="card-type">{TYPE_LABEL[t] ?? t.toUpperCase()}</div>
     </div>
   )
 }

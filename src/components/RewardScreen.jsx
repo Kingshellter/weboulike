@@ -11,34 +11,35 @@ export default function RewardScreen({ rewardCards, floor, onPick, onSkip }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-40 flex flex-col items-center justify-center gap-6">
-      <h2 className="text-3xl font-bold text-yellow-300 drop-shadow">
-        Floor {floor} cleared!
-      </h2>
-      <p className="text-white/80">Choose one card to add to your deck.</p>
-      <div className="flex gap-6">
-        {rewardCards.map((c) => (
-          <button
-            key={c.uid}
-            onClick={() => choose(c.id)}
-            className={[
-              'transition-transform hover:scale-105',
-              picked === c.id ? 'scale-110 ring-4 ring-yellow-300 rounded-xl' : '',
-              picked && picked !== c.id ? 'opacity-40' : '',
-            ].join(' ')}
-            disabled={!!picked}
-          >
-            <Card card={c} draggable={false} playable glow={picked === c.id} />
-          </button>
-        ))}
+    <div className="overlay">
+      <div className="overlay-card">
+        <div className="overlay-emoji">📜</div>
+        <div className="overlay-title display">Floor {floor} cleared</div>
+        <div className="overlay-sub">Choose a card to inscribe in your tome.</div>
+        <div className="reward-row">
+          {rewardCards.map((c) => {
+            const isPicked = picked === c.id
+            const dim = picked && !isPicked
+            return (
+              <button
+                key={c.uid}
+                onClick={() => choose(c.id)}
+                disabled={!!picked}
+                className={[
+                  'reward-pick',
+                  isPicked ? 'picked' : '',
+                  dim ? 'dim' : '',
+                ].filter(Boolean).join(' ')}
+              >
+                <Card card={c} draggable={false} playable />
+              </button>
+            )
+          })}
+        </div>
+        <button className="skip-btn" onClick={onSkip} disabled={!!picked}>
+          Skip — take no card
+        </button>
       </div>
-      <button
-        onClick={onSkip}
-        disabled={!!picked}
-        className="mt-2 px-4 py-2 text-sm text-white/70 hover:text-white underline disabled:opacity-30"
-      >
-        Skip (no card)
-      </button>
     </div>
   )
 }

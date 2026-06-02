@@ -1,36 +1,27 @@
 import HpBar from './HpBar.jsx'
 import StatusChips from './StatusChips.jsx'
 
-export default function PlayerStats({ player, fx }) {
+export default function PlayerStats({ player, fx, refEl }) {
   return (
-    <div className="relative flex flex-col items-center gap-2">
-      <div className={['text-7xl drop-shadow-lg', fx.hitPlayer ? 'hit-shake' : ''].join(' ')}>
-        🧙
+    <div className="combatant hero" ref={refEl}>
+      <div className={['avatar', fx.hitPlayer ? 'hit' : ''].filter(Boolean).join(' ')}>
+        <div className="avatar-shadow" />
+        <span className="avatar-emoji">🧙</span>
       </div>
       {fx.floatPlayer && (
         <div
           key={fx.floatPlayer.key}
-          className="float-num absolute left-1/2 top-4 text-3xl font-bold text-red-400 drop-shadow"
+          className="float float-dmg"
+          style={{ left: '50%', top: 50, position: 'absolute' }}
         >
           -{fx.floatPlayer.value}
         </div>
       )}
-      <div className="text-sm font-semibold uppercase tracking-widest text-purple-200">
-        Hero
-      </div>
-      <HpBar hp={player.hp} max={player.maxHp} />
-      <div className="flex items-center gap-3 mt-1 text-sm">
-        {player.block > 0 && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-700/60 border border-sky-400/50">
-            🛡️ <b>{player.block}</b>
-          </span>
-        )}
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-600/60 border border-yellow-300/50">
-          ⚡ <b>{player.energy}</b>/{player.maxEnergy}
-        </span>
-      </div>
+      <div className="combatant-name display">Hero</div>
+      <HpBar hp={player.hp} max={player.maxHp} big />
       <StatusChips
-        strength={player.strength + player.tempStrength}
+        block={player.block}
+        strength={(player.strength || 0) + (player.tempStrength || 0)}
         vulnerable={player.vulnerable}
         weak={player.weak}
         freeNext={player.freeNext}

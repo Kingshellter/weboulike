@@ -1,16 +1,16 @@
-export default function HpBar({ hp, max }) {
+export default function HpBar({ hp, max, enemy = false, big = false }) {
   const pct = Math.max(0, Math.min(100, (hp / max) * 100))
-  let color = 'bg-emerald-500'
-  if (pct < 60) color = 'bg-yellow-400'
-  if (pct < 30) color = 'bg-red-500'
   return (
-    <div className="w-44 h-4 rounded-full bg-black/60 border border-white/20 overflow-hidden relative">
+    <div className={['hpbar', big ? 'big' : ''].filter(Boolean).join(' ')}>
       <div
-        className={['h-full transition-all duration-300', color].join(' ')}
-        style={{ width: `${pct}%` }}
+        className="hpbar-fill"
+        style={{
+          width: `${pct}%`,
+          background: enemy ? 'var(--enemy-hp-fill)' : 'var(--hp-fill)',
+        }}
       />
-      <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">
-        {hp} / {max}
+      <div className="hpbar-label num">
+        {Math.max(0, Math.round(hp))} / {max}
       </div>
     </div>
   )
